@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformer Oil BDV Virtual Laboratory</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--cyan:#18a6b7;--bg:#f3f6fa;--ink:#1d2b3a;--muted:#64748b;--line:#dce4ed;--white:#fff;--green:#16845b;--amber:#b7791f;--red:#c24141}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#10243a,#174d78);color:#fff;padding:25px max(22px,calc((100% - 1200px)/2));}
+header .eyebrow{font-size:12px;letter-spacing:1.7px;text-transform:uppercase;color:#a9d8ef;font-weight:700}
+header h1{margin:5px 0 3px;font-size:clamp(25px,4vw,36px);line-height:1.15}header p{margin:8px 0 0;color:#d5e5f1;max-width:850px}
+.wrap{max-width:1200px;margin:22px auto;padding:0 18px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.nav button{border:1px solid var(--line);background:#fff;color:#38516a;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer}.nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 3px 12px #1d35570a;margin-bottom:18px}.card h2{font-size:19px;margin:0 0 13px;color:#173c5c}.card h3{font-size:15px;margin:15px 0 8px;color:#25445e}
+.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.tag{display:inline-block;background:#e8f3fb;color:#155a88;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:750;letter-spacing:.3px}
+label{display:block;font-weight:650;font-size:13px;margin:12px 0 5px}input,select{width:100%;padding:10px 11px;border:1px solid #cbd6e2;border-radius:8px;background:#fff;color:#213547;font:inherit}
+input[type=range]{padding:0;accent-color:var(--blue)}.control-row{display:grid;grid-template-columns:1fr 1fr;gap:13px}.value{font-weight:750;color:var(--blue);float:right}
+.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#e8eff6;color:#23445f}.btn.green{background:var(--green)}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#f2f7fb;border-radius:10px;padding:12px}.metric b{display:block;font-size:23px;color:#145c91}.metric span{font-size:11px;color:#63788c}
+.kit{background:linear-gradient(#f7fbfe,#eaf2f8);border:1px solid #d9e6ef;border-radius:12px;padding:10px}.kit svg{width:100%;height:auto;display:block}.status{padding:10px 12px;border-radius:9px;background:#edf5fb;color:#28516f;font-size:13px;margin-top:12px}.status.ok{background:#e9f7ef;color:#17623f}.status.warn{background:#fff5e6;color:#85570d}.status.bad{background:#fff0f0;color:#a02d2d}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e8edf2}th{color:#51677c;background:#f7f9fb;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+canvas{width:100%;height:245px;border:1px solid #e0e8ef;border-radius:10px;background:#fff}
+.page{display:none}.page.active{display:block}.notice{border-left:4px solid var(--amber);background:#fff8eb;padding:12px 14px;border-radius:7px;font-size:13px}.safety{border-left:4px solid var(--red);background:#fff1f1;padding:12px 14px;border-radius:7px;font-size:13px}
+ul{padding-left:20px}li{margin:5px 0}.quiz-q{padding:13px 0;border-bottom:1px solid #e8edf2}.quiz-q label{font-weight:500;display:flex;gap:8px;align-items:flex-start;margin:7px 0}.quiz-q input{width:auto;margin-top:4px}
+footer{text-align:center;color:#718096;padding:20px;font-size:12px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.control-row{grid-template-columns:1fr}}
+
+#sparkGroup.flash{opacity:1;animation:flashPulse .12s steps(2,end) 9}
+@keyframes flashPulse{0%,100%{opacity:.18}50%{opacity:1}}
+#oilLiquid{transition:y .7s ease,height .7s ease}
+#leftElectrode,#rightElectrode{transition:transform .35s ease}
+@media print{.nav,.actions,button{display:none!important}}
+
+#manualRaiseBtn.pressed{background:#b7791f;color:white}
+
+.instrument-board{background:linear-gradient(145deg,#d8dadd,#aeb4b9 55%,#c9cdd0);border:2px solid #737c82;border-radius:9px;padding:13px;margin:0 0 14px;box-shadow:inset 0 1px 0 #fff,0 3px 8px #0002;color:#202a30}
+.board-topline{display:flex;justify-content:space-between;align-items:center;font-weight:900;letter-spacing:1.4px;font-size:13px;color:#25313a;border-bottom:1px solid #8e969b;padding:2px 3px 9px;margin-bottom:10px}
+.board-model{font-size:9px;letter-spacing:.8px;color:#4c5961}
+.board-layout{display:grid;grid-template-columns:minmax(175px,1.05fr) minmax(160px,1fr) minmax(135px,.8fr);gap:12px;align-items:center}
+.meter-wrap{background:#858c90;border:1px solid #697176;border-radius:7px;padding:5px;box-shadow:inset 0 1px 5px #0003}
+.meter-wrap svg{display:block;width:100%;height:auto}
+.meter-caption{text-align:center;font-size:9px;font-weight:900;letter-spacing:1px;color:#17232b;padding:2px}
+.board-controls{background:#c5c9cb;border:1px solid #8b9398;border-radius:6px;padding:10px;box-shadow:inset 0 1px 2px #fff}
+.lamp-row{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:900;color:#26343c;margin:2px 0 5px}
+.pilot-lamp{width:12px;height:12px;border-radius:50%;background:#4d5559;border:2px solid #e5e7e8;box-shadow:0 0 0 1px #687176;display:inline-block}
+.pilot-lamp.on{background:#24b75b;box-shadow:0 0 8px #24b75b}
+.lamp-state{margin-left:auto;font-size:9px;color:#586168}
+.board-button-row{display:flex;gap:7px;margin-bottom:10px}
+.panel-button{flex:1;border:1px solid #56616a;border-radius:5px;padding:8px 4px;font-size:10px;font-weight:900;color:#fff;box-shadow:0 2px 2px #0003;cursor:pointer}
+.panel-button.green{background:linear-gradient(#3bbd73,#168447)}
+.panel-button.red{background:linear-gradient(#e56c69,#a9292b)}
+.panel-button:active{transform:translateY(1px);box-shadow:none}
+.board-note{font-size:9px;line-height:1.35;color:#37464f;background:#e4e7e8;border-radius:4px;padding:6px}
+.knob-section{display:flex;flex-direction:column;align-items:center;gap:6px}
+.knob-label{font-size:10px;font-weight:900;letter-spacing:.8px;color:#28363e;text-align:center}
+.large-knob{width:88px;height:88px;border-radius:50%;border:5px solid #69747a;background:radial-gradient(circle at 33% 27%,#707b83 0,#38434b 42%,#1c252c 72%,#10171c 100%);box-shadow:inset 0 2px 5px #ffffff66,0 3px 5px #0004;position:relative;cursor:grab;touch-action:none;transform:rotate(-135deg)}
+.large-knob:active{cursor:grabbing}
+.knob-pointer{position:absolute;width:5px;height:28px;top:7px;left:calc(50% - 2.5px);border-radius:3px;background:#f5f7f8;box-shadow:0 0 2px #111}
+.knob-center{position:absolute;width:23px;height:23px;border-radius:50%;left:calc(50% - 11.5px);top:calc(50% - 11.5px);background:radial-gradient(circle at 35% 30%,#9ba4a9,#35414a 75%);border:1px solid #111}
+.knob-scale{display:flex;justify-content:space-between;width:100%;font-size:8px;font-weight:900;color:#35434b}
+.knob-reading{display:flex;flex-direction:column;align-items:center;font-weight:900;color:#202b32;font-size:12px}
+.knob-reading .small{font-size:8px;font-weight:500;color:#4a555b}
+.board-bottom{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #8e969b;padding-top:8px;margin-top:10px;font-size:8px;font-weight:800;letter-spacing:.5px;color:#45515a}
+@media(max-width:720px){.board-layout{grid-template-columns:1fr 1fr}.meter-wrap{grid-column:1/-1;max-width:290px;width:100%;margin:auto}.knob-section{grid-column:1/-1}.large-knob{width:78px;height:78px}}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">Electrical & Electronics Engineering · Virtual Experimental Learning</div>
+ <h1>Transformer Oil Breakdown Voltage (BDV) Testing</h1>
+ <p>Interactive virtual laboratory for understanding insulating-oil dielectric strength, the test sequence, repeated measurements, result interpretation and laboratory safety.</p>
+</header>
+<div class="wrap">
+ <div class="nav">
+  <button class="active" data-page="experiment">Virtual Experiment</button>
+  <button data-page="theory">Theory & Apparatus</button>
+  <button data-page="results">Results & Report</button>
+  <button data-page="assessment">Assessment</button>
+ </div>
+ <section class="page active" id="experiment">
+  <div class="grid">
+   <div>
+    <div class="card">
+     <h2>1. Test configuration</h2>
+     <div class="control-row">
+      <div><label for="sample">Test series</label><div class="status">Select the oil type in the test-cell panel. Each run records the currently selected oil.</div></div>
+      <div><label for="gap">Electrode gap <span class="value" id="gapVal">2.50 mm</span></label><input id="gap" type="range" min="1" max="4" step=".25" value="2.5"></div>
+     </div>
+     <div class="control-row">
+      <div><label for="ramp">Voltage ramp rate <span class="value" id="rampVal">5.0 kV/s</span></label><input id="ramp" type="range" min=".5" max="5" step=".5" value="5"></div>
+      <div><label for="repeats">Number of test shots</label><select id="repeats"><option>3</option><option selected>5</option><option>6</option></select></div>
+     </div>
+     <div class="card" style="padding:13px;margin-top:14px;background:#f8fafc">
+      <h3 style="margin-top:0">Voltage control</h3>
+      <div class="control-row">
+       <div><label for="voltageMode">Raising mode</label><select id="voltageMode"><option value="auto">Automatic voltage raising</option><option value="manual">Manual voltage raising</option></select></div>
+      </div>
+      <div class="actions" style="margin-top:10px">
+       <button class="btn" type="button" id="autoRaiseBtn">Start automatic raise</button>
+       <button class="btn secondary" type="button" id="manualRaiseBtn">Hold to raise manually</button>
+       <button class="btn secondary" type="button" id="stopRaiseBtn">Stop raising</button>
+      </div>
+      <div class="small" style="margin-top:8px">Use the single rotary knob on the instrument board for manual control. In automatic mode, the same board knob rotates in sync with the rising voltage. LT and HT must both be ON.</div>
+     </div>
+     <div class="notice"><b>Teaching model:</b> The simulated breakdown readings are illustrative teaching values only. They are not instrument readings, measured dielectric properties, acceptance limits or evidence of oil condition. Coconut and neem oils are included only as exploratory comparison samples; this application does not establish that they are suitable transformer insulating liquids.</div>
+     <div class="actions"><button class="btn" id="startBtn">Run next test</button><button class="btn secondary" id="resetBtn">Reset experiment</button></div>
+     <div class="status" id="status">Ready. Review the safety reminders, then start a simulated test.</div>
+    </div>
+    <div class="card">
+     <h2>2. Live test plot</h2>
+     <canvas id="plot" width="800" height="300" aria-label="Simulated voltage ramp graph"></canvas>
+     <div class="small">Illustrative voltage ramp versus time. The curve stops at the simulated breakdown event.</div>
+    </div>
+    <div class="card">
+     <h2>3. Test readings</h2>
+     <div class="metrics">
+      <div class="metric"><b id="shotCount">0 / 5</b><span>Completed shots</span></div>
+      <div class="metric"><b id="lastReading">—</b><span>Last reading (kV)</span></div>
+      <div class="metric"><b id="avgReading">—</b><span>Current average (kV)</span></div>
+     </div>
+     <div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Shot</th><th>Breakdown voltage (kV)</th><th>Gap (mm)</th><th>Note</th></tr></thead><tbody id="readingRows"><tr><td colspan="4" class="muted">No tests completed yet.</td></tr></tbody></table></div>
+    </div>
+   </div>
+   <div>
+    <div class="card">
+     <h2>Virtual BDV test set</h2>
+     <div class="instrument-board" aria-label="Interactive BDV test set control panel">
+      <div class="board-topline"><span>BDV TEST SET</span><span class="board-model">VIRTUAL CONTROL PANEL</span></div>
+      <div class="board-layout">
+       <div class="meter-wrap">
+        <svg viewBox="0 0 250 190" role="img" aria-label="Live kilovoltmeter">
+         <rect x="5" y="5" width="240" height="180" rx="9" fill="#17212a" stroke="#7b858d" stroke-width="3"/>
+         <rect x="15" y="15" width="220" height="160" rx="5" fill="#f5f3e9" stroke="#a8a69c" stroke-width="2"/>
+         <path d="M38 138 A87 87 0 0 1 212 138" fill="none" stroke="#222" stroke-width="2"/>
+         <g stroke="#222" stroke-width="1.5">
+          <path d="M38 138 l9 -2 M48 98 l9 3 M77 65 l6 7 M125 51 v12 M173 65 l-6 7 M202 98 l-9 3 M212 138 l-9 -2"/>
+         </g>
+         <g fill="#20262a" font-size="10" text-anchor="middle" font-weight="700">
+          <text x="39" y="153">0</text><text x="52" y="105">20</text><text x="82" y="73">40</text><text x="125" y="44">60</text><text x="168" y="73">80</text><text x="198" y="105">100</text>
+         </g>
+         <text x="125" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#222">kV</text>
+         <path id="meterNeedle" d="M125 137 L125 62" stroke="#b21f2d" stroke-width="3.5" stroke-linecap="round" transform="rotate(-90 125 137)"/>
+         <circle cx="125" cy="137" r="6" fill="#343b42" stroke="#111" stroke-width="1"/>
+         <text id="meterDigital" x="125" y="165" text-anchor="middle" font-size="13" font-weight="700" fill="#17212a">0.0 kV</text>
+        </svg>
+        <div class="meter-caption">LIVE HIGH-VOLTAGE METER</div>
+       </div>
+       <div class="board-controls">
+        <div class="lamp-row"><span class="pilot-lamp" id="ltLamp"></span><span>LT SUPPLY</span><span class="lamp-state" id="ltState">OFF</span></div>
+        <div class="board-button-row">
+         <button class="panel-button green" id="ltOnBtn" type="button">LT ON</button>
+         <button class="panel-button red" id="ltOffBtn" type="button">LT OFF</button>
+        </div>
+        <div class="lamp-row"><span class="pilot-lamp" id="htLamp"></span><span>HT OUTPUT</span><span class="lamp-state" id="htState">OFF</span></div>
+        <div class="board-button-row">
+         <button class="panel-button green" id="htOnBtn" type="button">HT ON</button>
+         <button class="panel-button red" id="htOffBtn" type="button">HT OFF</button>
+        </div>
+        <div class="board-note" id="interlockNote">Switch LT ON, then HT ON to enable the simulated high-voltage output.</div>
+       </div>
+       <div class="knob-section">
+        <div class="knob-label">VOLTAGE CONTROL</div>
+        <button id="boardKnob" class="large-knob" type="button" aria-label="Turn voltage control knob clockwise to raise voltage">
+         <span class="knob-pointer"></span><span class="knob-center"></span>
+        </button>
+        <div class="knob-scale"><span>MIN</span><span>MAX</span></div>
+        <div class="knob-reading"><span><b id="boardKnobKV">0.0 kV</b> <span id="boardKnobPercent">0%</span></span><span class="small">Turn clockwise to raise</span></div>
+       </div>
+      </div>
+      <div class="board-bottom"><span>LT: LOW TENSION SUPPLY</span><span>HT: HIGH TENSION OUTPUT</span><span>SIMULATION ONLY · NOT CONNECTED TO HARDWARE</span></div>
+     </div>
+     <div class="kit">
+      <div style="background:#fff;border:1px solid #dce5ed;border-radius:9px;padding:8px;margin-bottom:10px">
+       <div style="font-size:12px;font-weight:700;color:#34536d;margin:0 0 6px">Interactive test cell · side view</div>
+       <svg id="cellSvg" viewBox="0 0 560 300" role="img" aria-label="Interactive transformer oil test cell with opposing movable electrodes">
+        <defs>
+         <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#eaf7ff" stop-opacity=".55"/><stop offset="1" stop-color="#c9e3f0" stop-opacity=".75"/></linearGradient>
+         <linearGradient id="oilFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8e9a7" stop-opacity=".66"/><stop offset="1" stop-color="#d7a93f" stop-opacity=".72"/></linearGradient>
+         <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect x="30" y="32" width="500" height="220" rx="26" fill="#253849" opacity=".10"/>
+        <rect x="40" y="42" width="480" height="200" rx="22" fill="url(#glass)" stroke="#7896aa" stroke-width="5"/>
+        <rect id="oilLiquid" x="49" y="242" width="462" height="0" rx="5" fill="url(#oilFill)" opacity=".96"/>
+        <path id="oilSurface" d="M49 242 H511" stroke="#d3a43c" stroke-width="2" opacity="0"/>
+        <g opacity=".48" stroke="#fff" stroke-width="5"><path d="M65 60 H495"/><path d="M65 75 H495"/></g>
+        <g id="leftElectrode" transform="translate(0 0)">
+         <rect x="50" y="128" width="165" height="22" rx="5" fill="#aebbc4" stroke="#526b7d" stroke-width="2"/>
+         <rect x="185" y="116" width="24" height="46" rx="5" fill="#8b9ba7" stroke="#526b7d" stroke-width="2"/>
+         <path d="M209 109 Q239 139 209 169 Q194 139 209 109Z" fill="#d58b46" stroke="#8d552b" stroke-width="2"/>
+        </g>
+        <g id="rightElectrode" transform="translate(0 0)">
+         <rect x="345" y="128" width="165" height="22" rx="5" fill="#aebbc4" stroke="#526b7d" stroke-width="2"/>
+         <rect x="336" y="116" width="24" height="46" rx="5" fill="#8b9ba7" stroke="#526b7d" stroke-width="2"/>
+         <path d="M336 109 Q306 139 336 169 Q351 139 336 109Z" fill="#d58b46" stroke="#8d552b" stroke-width="2"/>
+        </g>
+        <path d="M280 93 V185" stroke="#60798c" stroke-dasharray="4 5" opacity=".55"/>
+        <g id="sparkGroup" opacity="0" filter="url(#glow)">
+         <path id="sparkPath" d="M264 125 L279 137 L268 145 L290 156 L279 165" stroke="#fff6a6" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+         <path d="M264 125 L279 137 L268 145 L290 156 L279 165" stroke="#ff9b27" stroke-width="2.2" fill="none"/>
+         <circle cx="278" cy="145" r="30" fill="#ffd95e" opacity=".2"/>
+        </g>
+        <text x="280" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#294b64">OIL TEST VESSEL</text>
+        <text x="280" y="278" text-anchor="middle" font-size="12" fill="#4e687c">Electrode separation: <tspan id="svgGapText" font-weight="700">2.50 mm</tspan></text>
+        <text id="svgOilText" x="280" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#775719">EMPTY CELL</text>
+       </svg>
+       <div class="small">Both electrodes are shown fully immersed when the cell is filled. The oil colour changes with the selected teaching sample. Electrode travel is exaggerated for visibility; the drawing is not dimensionally scaled. The selected colour follows the refined/pure appearance descriptions supplied for this interface; actual products may vary with temperature, formulation and condition.</div>
+      </div>
+      <div class="control-row">
+       <div><label for="oilType">Oil type</label><select id="oilType">
+        <option value="mineral">Mineral insulating oil</option>
+        <option value="ester">Synthetic ester oil</option>
+        <option value="coconut">Coconut oil · exploratory sample</option>
+        <option value="neem">Neem oil · exploratory sample</option>
+       </select></div>
+       <div><label>Cell preparation</label><div class="actions" style="margin:0"><button class="btn green" id="fillOilBtn" type="button">Fill oil</button><button class="btn secondary" id="drainOilBtn" type="button">Drain</button></div></div>
+      </div>
+      <div id="oilInfo" class="status warn">Cell is empty. Select an oil type and choose “Fill oil” before running a test.</div>
+     </div>
+     <div style="margin-top:12px">
+      <div style="font-size:12px;font-weight:700;color:#34536d;margin-bottom:6px">Reference image supplied for this simulation</div>
+      <img src="data:image/webp;base64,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" alt="User-provided photograph and vessel drawing showing transformer oil in a test cell and opposing electrodes" style="width:100%;height:auto;border-radius:9px;border:1px solid #dce5ed;background:#fff">
+      <div class="small">The supplied image is used as the visual reference for the oil-filled vessel and opposing electrode arrangement.</div>
+     </div>
+     <h3>Apparatus components</h3>
+     <ul><li>AC high-voltage test source and control unit</li><li>Oil test vessel (test cell)</li><li>Specified electrode pair and gap-setting arrangement</li><li>Voltage indication and breakdown detection circuit</li><li>Protective enclosure and interlock (where provided)</li></ul>
+    </div>
+    <div class="card">
+     <h2>Safety before testing</h2>
+     <div class="safety"><b>High-voltage hazard.</b> This is a screen-based educational simulation only. Never use it as an instruction to operate real high-voltage equipment.</div>
+     <ul><li>Real BDV testing must be performed only by trained, authorised personnel.</li><li>Use the test-set manufacturer's operating procedure and laboratory risk assessment.</li><li>Keep the protective enclosure closed; never defeat interlocks.</li><li>Confirm the equipment is de-energised and safely discharged before accessing the test cell.</li><li>Handle oil samples and dispose of used oil according to site procedures and applicable requirements.</li></ul>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section class="page" id="theory">
+  <div class="grid">
+   <div class="card">
+    <h2>Principle of BDV testing</h2>
+    <p>Transformer oil is used as an insulating and cooling medium. A BDV test applies an increasing AC voltage across two electrodes immersed in an oil sample. The voltage at which electrical breakdown occurs is recorded as the breakdown voltage for that test shot.</p>
+    <p>Breakdown may be influenced by moisture, suspended particles, ageing by-products, electrode condition, sample handling, temperature and test-cell geometry. A single reading should not be interpreted in isolation.</p>
+    <h3>Why repeated shots?</h3><p>Repeated tests help reveal variation in the sample and provide a set of readings for a mean and spread. The prescribed number of shots, conditioning, stirring/rest interval, electrode shape, gap and ramp rate depend on the selected test method and equipment instructions.</p>
+    <h3>Key calculation</h3>
+    <p><b>Arithmetic mean:</b> average BDV = (sum of individual breakdown readings) / (number of valid readings).</p>
+    <p><b>Range:</b> maximum reading − minimum reading. The range describes spread in this small set; it is not a pass/fail criterion.</p>
+   </div>
+   <div class="card">
+    <h2>Typical test sequence</h2>
+    <ol><li>Identify and label the oil sample.</li><li>Prepare the test vessel and electrodes as required by the selected method.</li><li>Fill the vessel carefully, avoiding air bubbles and contamination.</li><li>Set the specified electrode gap and test parameters.</li><li>Close the protective enclosure and initiate the test.</li><li>Record the breakdown voltage for each shot.</li><li>Complete the prescribed sequence and calculate summary statistics.</li><li>Clean and store equipment according to the manufacturer's procedure.</li></ol>
+    <div class="notice">The sequence above is a learning overview, not a substitute for a laboratory SOP. Exact sample preparation, electrode geometry, gap, ramp rate and waiting intervals require verification.</div>
+   </div>
+  </div>
+  <div class="card">
+   <h2>Factors affecting measured BDV</h2>
+   <table><thead><tr><th>Factor</th><th>Possible influence</th><th>What to control / document</th></tr></thead><tbody>
+   <tr><td>Moisture</td><td>Can reduce dielectric strength</td><td>Sampling, moisture test and sample history</td></tr>
+   <tr><td>Particles / fibres</td><td>May intensify local electric fields</td><td>Clean sampling and test-cell condition</td></tr>
+   <tr><td>Air bubbles</td><td>May affect local electric stress</td><td>Careful filling and prescribed settling</td></tr>
+   <tr><td>Electrode condition</td><td>Geometry and surface condition affect results</td><td>Correct electrode type, cleanliness and inspection</td></tr>
+   <tr><td>Test method settings</td><td>Different procedures may yield different results</td><td>Specified gap, voltage ramp and sequence</td></tr>
+   </tbody></table>
+  </div>
+ </section>
+ <section class="page" id="results">
+  <div class="card">
+   <h2>Results dashboard</h2>
+   <div class="metrics">
+    <div class="metric"><b id="resN">0</b><span>Valid simulated readings</span></div>
+    <div class="metric"><b id="resAvg">—</b><span>Mean (kV)</span></div>
+    <div class="metric"><b id="resRange">—</b><span>Range (kV)</span></div>
+   </div>
+   <div style="overflow-x:auto;margin-top:15px"><table><thead><tr><th>Sample</th><th>Shot</th><th>Breakdown voltage (kV)</th><th>Electrode gap (mm)</th><th>Simulation status</th></tr></thead><tbody id="reportRows"><tr><td colspan="5">Run the virtual experiment to populate results.</td></tr></tbody></table></div>
+   <div class="actions"><button class="btn green" id="downloadBtn">Download test report (CSV)</button><button class="btn secondary" onclick="window.print()">Print report</button></div>
+  </div>
+  <div class="card">
+   <h2>Interpretation guidance</h2>
+   <p>Compare results only with the acceptance criteria and test method applicable to the actual equipment, oil type, service context and governing specification. This application intentionally does not assign a pass/fail status or invent a universal acceptable BDV threshold.</p>
+   <p class="muted small">Simulated readings are pedagogical examples and must not be used for maintenance decisions, oil acceptance, or certification.</p>
+  </div>
+ </section>
+ <section class="page" id="assessment">
+  <div class="card">
+   <h2>Student knowledge check</h2>
+   <p class="muted">Choose one answer for each question, then submit to view feedback.</p>
+   <form id="quiz">
+    <div class="quiz-q"><b>1. What does the BDV test determine?</b>
+     <label><input type="radio" name="q1" value="a"> Oil viscosity</label><label><input type="radio" name="q1" value="b"> Voltage at which breakdown occurs under the specified test conditions</label><label><input type="radio" name="q1" value="c"> Flash point of oil</label></div>
+    <div class="quiz-q"><b>2. Why are multiple test shots commonly performed?</b>
+     <label><input type="radio" name="q2" value="a"> To obtain a set of readings and observe variation</label><label><input type="radio" name="q2" value="b"> To increase the oil temperature deliberately</label><label><input type="radio" name="q2" value="c"> To avoid recording readings</label></div>
+    <div class="quiz-q"><b>3. Which condition can affect measured BDV?</b>
+     <label><input type="radio" name="q3" value="a"> Moisture and suspended particles</label><label><input type="radio" name="q3" value="b"> Colour of the test-set cabinet</label><label><input type="radio" name="q3" value="c"> Operator's shoe size</label></div>
+    <div class="quiz-q"><b>4. What should govern the actual electrode gap and ramp rate?</b>
+     <label><input type="radio" name="q4" value="a"> A guess based on the oil's appearance</label><label><input type="radio" name="q4" value="b"> The applicable test method and equipment manufacturer's instructions</label><label><input type="radio" name="q4" value="c"> The highest setting available</label></div>
+    <div class="quiz-q"><b>5. What is the safest response before accessing a real test cell?</b>
+     <label><input type="radio" name="q5" value="a"> Open it while the test is running</label><label><input type="radio" name="q5" value="b"> Follow the approved isolation and discharge procedure and verify safe condition</label><label><input type="radio" name="q5" value="c"> Bypass the interlock</label></div>
+    <div class="actions"><button class="btn" type="submit">Submit assessment</button><button class="btn secondary" type="reset" id="quizReset">Clear answers</button></div>
+   </form>
+   <div id="quizFeedback" class="status" style="display:none"></div>
+  </div>
+  <div class="card">
+   <h2>Suggested assessment rubric · 20 marks</h2>
+   <table><thead><tr><th>Criterion</th><th>Marks</th><th>Evidence</th></tr></thead><tbody>
+   <tr><td>Principle and apparatus</td><td>4</td><td>Explains BDV principle and identifies key components</td></tr>
+   <tr><td>Test procedure</td><td>4</td><td>Describes a logical sequence and relevant controls</td></tr>
+   <tr><td>Data recording and calculation</td><td>4</td><td>Records repeated readings and calculates mean/range</td></tr>
+   <tr><td>Interpretation</td><td>4</td><td>Explains influencing factors without unsupported pass/fail claims</td></tr>
+   <tr><td>Safety</td><td>4</td><td>Identifies high-voltage hazards and safe work controls</td></tr>
+   </tbody></table>
+  </div>
+ </section>
+</div>
+<footer>Virtual learning resource · Illustrative simulation only · Verify all real test parameters with the applicable procedure and equipment manufacturer.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let readings=[],running=false;
+const sampleNames={mineral:"Mineral insulating oil",ester:"Synthetic ester oil",coconut:"Coconut oil · exploratory",neem:"Neem oil · exploratory"};
+function sampleBase(){
+ // Arbitrary scenario presets solely to demonstrate a simulated breakdown event.
+ // These are NOT measured or representative dielectric-strength values for the named oils.
+ let s=$("oilType")?.value || "mineral";
+ return ({mineral:62,ester:58,coconut:38,neem:32})[s] || 50;
+}
+let oilFilled=false;
+function updateCellGap(){
+ const gap=+$("gap").value;
+ $("svgGapText").textContent=gap.toFixed(2)+" mm";
+ // Visual travel is exaggerated for visibility; not a mechanical scale drawing.
+ const travel=(2.5-gap)*13;
+ $("leftElectrode").setAttribute("transform",`translate(${travel} 0)`);
+ $("rightElectrode").setAttribute("transform",`translate(${-travel} 0)`);
+}
+function fillCell(){
+ oilFilled=true;
+ // The liquid surface is deliberately above the complete electrode profile.
+ // This makes both opposing electrodes visibly immersed in the test oil.
+ $("oilLiquid").setAttribute("y","82");$("oilLiquid").setAttribute("height","160");
+ $("oilSurface").setAttribute("d","M49 82 Q95 78 140 82 T230 82 T320 82 T410 82 T511 82");
+ $("oilSurface").setAttribute("opacity","1");
+ const key=$("oilType").value;
+ const name=$("oilType").selectedOptions[0].text;
+ const palettes={
+  mineral:{top:"#fffef2",bottom:"#f3e8b8",line:"#e4d69b",label:"#76683c",desc:"water-white to very pale straw yellow"},
+  ester:{top:"#fffefb",bottom:"#f8f1d9",line:"#e9dfbd",label:"#756b4c",desc:"crystal clear to very pale yellow"},
+  coconut:{top:"#fffefa",bottom:"#fff8e7",line:"#eee5c9",label:"#756b50",desc:"colorless to ultra-light yellow when liquid above approximately 25°C"},
+  neem:{top:"#f7e7a6",bottom:"#d8ad55",line:"#c5943e",label:"#76531c",desc:"pale yellow to golden amber"}
+ };
+ const c=palettes[key]||palettes.mineral;
+ const gradientStops=document.querySelectorAll("#oilFill stop");
+ gradientStops[0].setAttribute("stop-color",c.top);
+ gradientStops[1].setAttribute("stop-color",c.bottom);
+ $("oilLiquid").setAttribute("fill","url(#oilFill)");
+ $("oilLiquid").setAttribute("style","opacity:.82");
+ $("oilSurface").setAttribute("stroke",c.line);
+ $("svgOilText").setAttribute("fill",c.label);
+ $("svgOilText").textContent=name.toUpperCase()+" · ELECTRODES IMMERSED";
+ $("oilInfo").className="status ok";
+ $("oilInfo").textContent=name+" selected. The cell is filled above the electrode tips. Display colour: "+c.desc+". These are the refined/pure visual descriptions supplied for this learning interface. Actual appearance varies with product, temperature, formulation, age and condition. Coconut oil appearance here assumes it is liquid above approximately 25°C.";
+}
+function drainCell(){
+ oilFilled=false;$("oilLiquid").setAttribute("y","242");$("oilLiquid").setAttribute("height","0");
+ $("oilLiquid").setAttribute("style","");
+ $("oilSurface").setAttribute("opacity","0");$("svgOilText").textContent="EMPTY CELL";$("svgOilText").setAttribute("fill","#775719");
+ $("oilInfo").className="status warn";$("oilInfo").textContent="Cell drained. Fill the cell before starting a simulated test.";
+ $("status").className="status";$("status").textContent="Cell is empty. Select an oil and fill the vessel before testing.";
+}
+let audioContext=null;
+function enableAudioFromUserAction(){
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&!audioContext)audioContext=new AC();if(audioContext&&audioContext.state==="suspended")audioContext.resume();}catch(e){}
+}
+function playFlashoverSound(){
+ // Browser-generated short crackle; no external audio file is loaded.
+ try{
+  const ac=audioContext;if(!ac)return;
+  const duration=.24,buffer=ac.createBuffer(1,ac.sampleRate*duration,ac.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++){let envelope=Math.exp(-i/(ac.sampleRate*.05));data[i]=(Math.random()*2-1)*envelope*(Math.random()>.94?1.8:.55);}
+  const src=ac.createBufferSource();src.buffer=buffer;
+  const filter=ac.createBiquadFilter();filter.type="highpass";filter.frequency.value=650;
+  const gain=ac.createGain();gain.gain.setValueAtTime(.0001,ac.currentTime);gain.gain.exponentialRampToValueAtTime(.2,ac.currentTime+.008);gain.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+duration);
+  src.connect(filter);filter.connect(gain);gain.connect(ac.destination);src.start();
+ }catch(e){/* Sound may be blocked by browser settings. */}
+}
+function showSpark(){
+ const s=$("sparkGroup");s.classList.remove("flash");void s.getBoundingClientRect();s.classList.add("flash");
+ playFlashoverSound();setTimeout(()=>s.classList.remove("flash"),1200);
+}
+function drawPlot(points=[],breakAt=null){
+ const c=$("plot"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+ const L=58,R=18,T=18,B=42,pw=w-L-R,ph=h-T-B;
+ const rate=Math.max(0.5,+$("ramp").value||2);
+ const requiredTime=Math.max(activeTarget/rate,points.length?points[points.length-1].t:0);
+ const maxTime=Math.max(2,Math.ceil(requiredTime*1.15));
+ ctx.strokeStyle="#e4ebf1";ctx.lineWidth=1;ctx.font="12px Arial";ctx.fillStyle="#60758a";
+ for(let i=0;i<=5;i++){let y=T+ph*i/5;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillText((100-i*20)+"",18,y+4)}
+ for(let i=0;i<=5;i++){let x=L+pw*i/5;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();ctx.fillText((maxTime*i/5).toFixed(0),x-7,h-17)}
+ ctx.fillStyle="#304e67";ctx.fillText("Voltage (kV)",8,13);ctx.fillText("Time (s)",w/2-18,h-3);
+ if(points.length){ctx.beginPath();points.forEach((p,i)=>{let x=L+pw*p.t/maxTime,y=T+ph*(1-p.v/100);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle="#1679b8";ctx.lineWidth=3;ctx.stroke();
+ let p=points[points.length-1],x=L+pw*p.t/maxTime,y=T+ph*(1-p.v/100);ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle="#d34b4b";ctx.fill();
+ }
+}
+function updateUI(){
+ let n=readings.length,avg=n?readings.reduce((a,b)=>a+b.kv,0)/n:0;
+ $("shotCount").textContent=n+" / "+$("repeats").value;$("lastReading").textContent=n?readings[n-1].kv.toFixed(1):"—";$("avgReading").textContent=n?avg.toFixed(1):"—";
+ $("resN").textContent=n;$("resAvg").textContent=n?avg.toFixed(1):"—";$("resRange").textContent=n?(Math.max(...readings.map(x=>x.kv))-Math.min(...readings.map(x=>x.kv))).toFixed(1):"—";
+ const rows=readings.map((r,i)=>`<tr><td>${i+1}</td><td>${r.kv.toFixed(1)}</td><td>${r.gap.toFixed(2)}</td><td>Illustrative breakdown event</td></tr>`).join("");
+ $("readingRows").innerHTML=rows||'<tr><td colspan="4" class="muted">No tests completed yet.</td></tr>';
+ $("reportRows").innerHTML=readings.map((r,i)=>`<tr><td>${sampleNames[r.sample]}</td><td>${i+1}</td><td>${r.kv.toFixed(1)}</td><td>${r.gap.toFixed(2)}</td><td>Simulated</td></tr>`).join("")||'<tr><td colspan="5">Run the virtual experiment to populate results.</td></tr>';
+ $("startBtn").disabled=n>=+$("repeats").value||running;
+}
+$("gap").addEventListener("input",()=>{$("gapVal").textContent=(+$("gap").value).toFixed(2)+" mm";updateCellGap()});
+$("fillOilBtn").addEventListener("click",fillCell);
+$("drainOilBtn").addEventListener("click",drainCell);
+$("oilType").addEventListener("change",()=>{
+ if(oilFilled)fillCell();
+ const s=$("oilType").value;
+ const notes={
+  mineral:"Conventional mineral insulating-oil category. The simulated reading is arbitrary and is not a property claim.",
+  ester:"Synthetic ester insulating-liquid category. Confirm the specific product and applicable method before any real test.",
+  coconut:"Exploratory nonstandard comparison sample. Do not infer suitability for transformer service from this simulation.",
+  neem:"Exploratory nonstandard comparison sample. Do not infer suitability for transformer service from this simulation."
+ };
+ $("oilInfo").className="status warn";$("oilInfo").textContent=notes[s]+(oilFilled?" Cell display updated.":" Select Fill oil to fill the cell.");
+});
+$("ramp").addEventListener("input",()=>{$("rampVal").textContent=(+$("ramp").value).toFixed(1)+" kV/s";drawPlot(plotPoints);if(running&&voltageTimer!==null){$("status").textContent=(manualActive?"MANUAL":"AUTOMATIC")+" VOLTAGE RAISING — "+voltageNow.toFixed(1)+" kV ("+(+$("ramp").value).toFixed(1)+" kV/s)";}});
+$("repeats").addEventListener("change",updateUI);
+
+let ltOn=false,htOn=false;
+function refreshPanel(){
+ $("ltLamp").classList.toggle("on",ltOn);
+ $("htLamp").classList.toggle("on",htOn);
+ $("ltState").textContent=ltOn?"ON":"OFF";
+ $("htState").textContent=htOn?"ON":"OFF";
+ $("ltOnBtn").disabled=ltOn;
+ $("ltOffBtn").disabled=!ltOn;
+ $("htOnBtn").disabled=htOn||!ltOn;
+ $("htOffBtn").disabled=!htOn;
+ $("htOnBtn").title=ltOn?"Enable simulated HT output":"LT supply must be ON first";
+ $("interlockNote").textContent=htOn
+  ?"LT and HT are ON. Simulated high-voltage output is enabled."
+  :ltOn
+   ?"LT is ON. Switch HT ON when ready to enable simulated output."
+   :"Switch LT ON, then HT ON to enable simulated high-voltage output.";
+}
+$("ltOnBtn").addEventListener("click",()=>{ltOn=true;refreshPanel();});
+$("ltOffBtn").addEventListener("click",()=>{
+ if(htOn){$("interlockNote").textContent="Switch HT OFF before switching LT OFF.";return;}
+ ltOn=false;refreshPanel();
+});
+$("htOnBtn").addEventListener("click",()=>{
+ if(!ltOn)return;
+ htOn=true;refreshPanel();
+});
+$("htOffBtn").addEventListener("click",()=>{
+ htOn=false;stopVoltage();
+ if(running){
+  running=false;setVoltage(0);
+  $("status").className="status warn";
+  $("status").textContent="HT switched OFF. Simulated output discharged to 0 kV; no breakdown result recorded.";
+ }
+ refreshPanel();updateUI();
+});
+
+let voltageNow=0, voltageTimer=null, manualActive=false, activeTarget=0, activeGap=0;
+let elapsedRamp=0, plotPoints=[], rampStartTime=0, lastRampTime=0;
+function setVoltage(v){
+ voltageNow=Math.max(0,Math.min(100,Number(v)||0));
+ const svgVoltage=$("svgVoltage"); if(svgVoltage) svgVoltage.textContent=voltageNow.toFixed(1)+" kV";
+ const angle=-90+(voltageNow/100)*180;
+ $("meterNeedle").setAttribute("transform",`rotate(${angle} 125 137)`);
+ $("meterDigital").textContent=voltageNow.toFixed(1)+" kV";
+ $("boardKnob").style.transform=`rotate(${-135+(voltageNow/100)*270}deg)`;
+ $("boardKnobPercent").textContent=Math.round(voltageNow)+"%";
+ $("boardKnobKV").textContent=voltageNow.toFixed(1)+" kV";
+ $("boardKnob").setAttribute("aria-valuenow",String(Math.round(voltageNow)));
+}
+function stopVoltage(){
+ if(voltageTimer!==null){clearInterval(voltageTimer);voltageTimer=null;}
+ manualActive=false;
+ $("manualRaiseBtn").classList.remove("pressed");
+}
+function completeBreakdown(){
+ if(!running)return;
+ stopVoltage();
+ setVoltage(activeTarget);
+ showSpark();
+ const kv=Number(voltageNow.toFixed(1));
+ readings.push({kv,gap:activeGap,sample:$("oilType").value});
+ running=false;
+ $("status").className="status ok";
+ $("status").textContent="BREAKDOWN DETECTED — simulated flashover at "+kv.toFixed(1)+" kV. Illustrative teaching value, not a measured result.";
+ updateUI();
+}
+function beginVoltageTest(){
+ if(running)return true;
+ if(readings.length>=+$("repeats").value){
+  $("status").className="status warn";$("status").textContent="Selected test shots completed. Reset to start a new series.";return false;
+ }
+ if(!oilFilled){$("status").className="status warn";$("status").textContent="INTERLOCK: Fill the oil test cell before starting.";return false;}
+ if(!ltOn||!htOn){$("status").className="status warn";$("status").textContent="INTERLOCK: Switch LT ON first, then HT ON.";return false;}
+ enableAudioFromUserAction();
+ stopVoltage();
+ running=true;
+ activeGap=+$("gap").value;
+ setVoltage(0);
+ const base=sampleBase();
+ const variation=[-5.2,2.4,-1.8,4.1,-3.1,1.2][readings.length%6];
+ activeTarget=Math.max(8,Math.min(95,(base+variation)*(activeGap/2.5)));
+ elapsedRamp=0;plotPoints=[{t:0,v:0}];rampStartTime=0;lastRampTime=0;
+ drawPlot(plotPoints);updateUI();
+ return true;
+}
+function rampTick(){
+ if(!running){stopVoltage();return;}
+ if(!htOn){
+  stopVoltage();running=false;
+  setVoltage(0);
+  $('status').className='status bad';
+  $('status').textContent='HT interlock opened. Voltage raising stopped.';
+  updateUI();return;
+ }
+ // Restore the original simulator's ramp model: V = min(BDV target, ramp rate × elapsed time).
+ // Elapsed time is measured from the browser clock so timer scheduling does not
+ // determine the voltage slope. The same voltage value drives every instrument.
+ const now=performance.now();
+ if(lastRampTime===0) lastRampTime=now;
+ const dt=Math.max(0,(now-lastRampTime)/1000);
+ lastRampTime=now;
+ const rampRate=Math.max(0.1,Number($('ramp').value)||0.5);
+ elapsedRamp+=dt;
+ const next=Math.min(activeTarget,rampRate*elapsedRamp);
+ setVoltage(next);
+ plotPoints.push({t:elapsedRamp,v:voltageNow});
+ drawPlot(plotPoints);
+ $('status').className='status warn';
+ $('status').textContent=(manualActive?'MANUAL':'AUTOMATIC')+' VOLTAGE RAISING — '+voltageNow.toFixed(1)+' kV ('+rampRate.toFixed(1)+' kV/s)';
+ if(voltageNow>=activeTarget-0.0001) completeBreakdown();
+}
+
+function startAutomaticRaise(){
+ if(!beginVoltageTest())return;
+ if(voltageTimer!==null)stopVoltage();
+ manualActive=false;
+ lastRampTime=performance.now();
+ $('status').className='status warn';
+ $('status').textContent='AUTOMATIC VOLTAGE RAISING — 0.0 kV ('+(Number($('ramp').value)||0.5).toFixed(1)+' kV/s)';
+ // First update after one interval avoids displaying a misleading 0.0 kV start state.
+ voltageTimer=setInterval(rampTick,45);
+}
+function startManualRaise(){
+ if(!beginVoltageTest()||voltageTimer!==null)return;
+ manualActive=true;
+ lastRampTime=performance.now();
+ $('manualRaiseBtn').classList.add('pressed');
+ $('status').className='status warn';
+ $('status').textContent='MANUAL VOLTAGE RAISING — '+voltageNow.toFixed(1)+' kV ('+(Number($('ramp').value)||0.5).toFixed(1)+' kV/s)';
+ voltageTimer=setInterval(rampTick,45);
+}
+function runTest(){
+ if($("voltageMode").value==="auto")startAutomaticRaise();
+ else if(beginVoltageTest()){
+  $("status").className="status warn";
+  $("status").textContent="MANUAL MODE READY — hold MANUAL RAISE or press and hold the large panel knob.";
+ }
+}
+$("autoRaiseBtn").addEventListener("click",()=>{
+ if($("voltageMode").value!=="auto"){$("status").className="status warn";$("status").textContent="Select Automatic voltage raising mode first.";return;}
+ startAutomaticRaise();
+});
+const manualBtn=$("manualRaiseBtn");
+manualBtn.addEventListener("pointerdown",e=>{
+ if($("voltageMode").value!=="manual"){$("status").className="status warn";$("status").textContent="Select Manual voltage raising mode first.";return;}
+ e.preventDefault();try{manualBtn.setPointerCapture(e.pointerId);}catch(_){}
+ startManualRaise();
+});
+["pointerup","pointercancel","lostpointercapture"].forEach(ev=>manualBtn.addEventListener(ev,()=>{
+ if(manualActive){stopVoltage();$("status").className="status";$("status").textContent="Manual raising paused at "+voltageNow.toFixed(1)+" kV. Hold again to continue.";}
+}));
+let knobPointerActive=false;
+$("boardKnob").addEventListener("pointerdown",e=>{
+ if($("voltageMode").value!=="manual"){$("status").className="status warn";$("status").textContent="Select Manual voltage raising mode to operate the panel knob.";return;}
+ e.preventDefault();try{$("boardKnob").setPointerCapture(e.pointerId);}catch(_){}
+ knobPointerActive=true;startManualRaise();
+});
+["pointerup","pointercancel","lostpointercapture"].forEach(ev=>$("boardKnob").addEventListener(ev,()=>{
+ if(knobPointerActive&&manualActive){knobPointerActive=false;stopVoltage();$("status").className="status";$("status").textContent="Manual raising paused at "+voltageNow.toFixed(1)+" kV. Hold the knob again to continue.";}
+}));
+$("stopRaiseBtn").addEventListener("click",()=>{
+ stopVoltage();
+ if(running){running=false;$("status").className="status warn";$("status").textContent="Voltage raising stopped at "+voltageNow.toFixed(1)+" kV. No breakdown result was recorded.";}
+ updateUI();
+});
+$("voltageMode").addEventListener("change",()=>{
+ if(running){stopVoltage();running=false;$("status").className="status warn";$("status").textContent="Mode changed. Previous voltage ramp stopped; press Start Test again.";updateUI();}
+ else{$("status").className="status";$("status").textContent="Voltage mode set to "+$("voltageMode").selectedOptions[0].text+".";}
+});
+$("startBtn").addEventListener("click",runTest);
+$("resetBtn").addEventListener("click",()=>{stopVoltage();ltOn=false;htOn=false;refreshPanel();readings=[];running=false;setVoltage(0);plotPoints=[];$("sparkGroup").classList.remove("flash");$("status").className="status";$("status").textContent="Experiment reset. Fill the cell, then switch LT ON and HT ON to begin.";drainCell();drawPlot();updateUI()});
+$("downloadBtn").addEventListener("click",()=>{
+ if(!readings.length){alert("Run at least one simulated test before downloading the report.");return}
+ let lines=[["Sample","Shot","Breakdown voltage kV","Electrode gap mm","Data type"],...readings.map((r,i)=>[sampleNames[r.sample],i+1,r.kv,r.gap,"Illustrative simulation"])];
+ let csv=lines.map(row=>row.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n");
+ let blob=new Blob([csv],{type:"text/csv"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="BDV_virtual_lab_report.csv";a.click();URL.revokeObjectURL(url);
+});
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page));}));
+$("quiz").addEventListener("submit",e=>{e.preventDefault();let ans={q1:"b",q2:"a",q3:"a",q4:"b",q5:"b"},score=0;Object.keys(ans).forEach(q=>{let v=document.querySelector(`input[name=${q}]:checked`);if(v&&v.value===ans[q])score++});let f=$("quizFeedback");f.style.display="block";f.className="status "+(score>=4?"ok":"warn");f.innerHTML=`<b>Your score: ${score}/5 (${score*20}%)</b><br>${score===5?"Excellent work.":score>=3?"Good attempt. Review the explanations and safety procedure.":"Please revisit the theory and safety sections, then try again."}`;});
+$("quizReset").addEventListener("click",()=>$("quizFeedback").style.display="none");
+drawPlot();updateCellGap();setVoltage(0);refreshPanel();updateUI();
+</script>
+</body></html>

@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EEE Virtual Lab Suite · Circuit Simulator, 48 Components, 22 Experiments &amp; HV BDV Lab</title>
+  <meta name="description" content="Complete interactive Electrical & Electronics Engineering virtual lab: drag-and-drop circuit simulator with real MNA solver, 48-component library, 22 experiments from Ohm's law to RLC & digital logic, plus Transformer Oil BDV HV Lab.">
+  <meta property="og:title" content="EEE Virtual Lab Suite v4.0">
+  <meta property="og:description" content="Drag-and-drop circuit builder, real-time MNA solver, oscilloscope, 48 EEE components, 22 experiments, and HV BDV Oil Lab.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0f4c81">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("bdv_lab_theme_v3");
+        if (t !== "dark" && t !== "light") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/circuit.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div>
+        <div class="brand-row">
+          <img src="./assets/favicon.svg" alt="" class="brand-icon" width="30" height="30">
+          <span class="eyebrow">Electrical &amp; Electronics Engineering · Complete Virtual Lab</span>
+          <span class="version-chip">SUITE v4.0</span>
+        </div>
+        <h1>EEE Virtual Laboratory Suite</h1>
+        <p class="header-sub">Drag-and-drop circuit simulator powered by a real Modified Nodal Analysis (MNA) solver, 48 EEE components, 22 guided experiments from Ohm's Law to RLC &amp; digital logic, plus the High-Voltage Oil BDV Lab.</p>
+      </div>
+      <div class="header-tools">
+        <button class="icon-btn" id="shortcutsBtn" type="button" title="Keyboard shortcuts (?)">
+          <span aria-hidden="true">⌨️</span><span>Shortcuts</span>
+        </button>
+        <button class="icon-btn" id="soundToggleBtn" type="button" aria-pressed="true" title="Toggle audio (M)">
+          <span id="soundIcon" aria-hidden="true">🔊</span><span id="soundLabel">Sound ON</span>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Toggle dark mode" title="Toggle Dark Mode (D)">
+          <span id="themeIcon" aria-hidden="true">🌙</span><span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Top-Level Suite Navigation -->
+    <div class="suite-nav" role="tablist" aria-label="EEE Virtual Lab Suite">
+      <button class="suite-tab active" role="tab" aria-selected="true" data-suite="circuit" type="button">
+        ⚡ Circuit Lab Studio <span class="suite-pill">LIVE</span>
+      </button>
+      <button class="suite-tab" role="tab" aria-selected="false" data-suite="experiments" type="button">
+        🧪 Experiments <span class="suite-pill">22</span>
+      </button>
+      <button class="suite-tab" role="tab" aria-selected="false" data-suite="components" type="button">
+        📦 Components <span class="suite-pill">48</span>
+      </button>
+      <button class="suite-tab" role="tab" aria-selected="false" data-suite="bdv" type="button">
+        🔬 HV BDV Oil Lab <span class="suite-pill">PRO</span>
+      </button>
+    </div>
+
+    <!-- ===================== 1. CIRCUIT LAB STUDIO ===================== -->
+    <div class="suite-section active" id="suite-circuit">
+      <div class="cl-guide-strip" aria-label="How to simulate">
+        <span class="cl-guide-step"><span class="cl-guide-num">1</span> Pick an experiment or drag parts</span>
+        <span class="cl-guide-step"><span class="cl-guide-num">2</span> Click pin → pin to wire</span>
+        <span class="cl-guide-step"><span class="cl-guide-num">3</span> Click <strong>Run &amp; Verify</strong> to see live current, waveform &amp; formula proof</span>
+        <span class="cl-live-badge" id="clLiveBadge" style="margin-left:auto"><span class="cl-live-dot"></span><span id="clLiveText">LIVE · 0.0 s</span></span>
+      </div>
+
+      <div class="cl-toolbar">
+        <div class="cl-toolbar-group">
+          <select id="clQuickExp" aria-label="Quick load experiment" style="width:auto;min-width:210px"></select>
+          <button class="btn green btn-sm" id="clRunBtn" type="button">⏸ Pause</button>
+          <button class="btn amber btn-sm" id="clVerifyBtn" type="button">⚡ Run &amp; Verify</button>
+          <button class="btn secondary btn-sm" id="clResetSimBtn" type="button">↺ Reset t=0</button>
+          <button class="btn secondary btn-sm" id="clFlowBtn" type="button">Flow: Conv. (+→−)</button>
+          <button class="btn secondary btn-sm active-chip" id="clNodesBtn" type="button">Node V: ON</button>
+        </div>
+        <div class="cl-toolbar-group">
+          <label for="clSpeedRange" class="small" style="margin:0;display:inline-flex;align-items:center;gap:5px">
+            Speed
+            <input id="clSpeedRange" type="range" min="0.25" max="2.5" step="0.25" value="1" style="width:70px;margin:0">
+            <span id="clSpeedVal" class="tabular mono">1.0×</span>
+          </label>
+          <button class="btn secondary btn-sm" id="clUndoBtn" type="button" title="Undo">↩</button>
+          <button class="btn secondary btn-sm" id="clRedoBtn" type="button" title="Redo">↪</button>
+          <button class="btn secondary btn-sm" id="clSaveBtn" type="button">Save</button>
+          <button class="btn secondary btn-sm" id="clLoadBtn" type="button">Load</button>
+          <button class="btn secondary btn-sm" id="clExportBtn" type="button">JSON</button>
+          <button class="btn danger btn-sm" id="clClearBtn" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="cl-exp-banner" id="clExpBanner" style="display:none">
+        <div>
+          <strong id="clExpTitle">Exp 01: Ohm's Law</strong>
+          <span class="mono" id="clExpFormula" style="margin-left:8px;color:var(--accent);font-weight:700"></span>
+        </div>
+        <span class="small" id="clExpExpect"></span>
+      </div>
+
+      <div class="cl-workspace">
+        <!-- Drag-and-drop Palette -->
+        <aside class="cl-palette" aria-label="Component palette">
+          <div class="cl-panel-title">Components Palette</div>
+          <input class="cl-search" id="clPalSearch" type="search" placeholder="Search R, C, LED, gate…">
+          <div class="cl-palette-grid" id="clPaletteGrid"></div>
+        </aside>
+
+        <!-- Interactive SVG Circuit Board -->
+        <div class="cl-board-shell" id="clBoardShell">
+          <div class="cl-board-head">
+            <span><strong>Drag &amp; drop</strong> components · <strong>Click pin → pin</strong> to wire · <strong>Double-click</strong> switches/inputs</span>
+            <span class="small">Snap grid: 20 px · Orthogonal auto-routing</span>
+          </div>
+          <div class="cl-canvas-wrap">
+            <svg id="clSvg" class="cl-svg" viewBox="0 0 780 440" role="img" aria-label="Interactive circuit schematic board">
+              <g id="clWireLayer"></g>
+              <g id="clNodeLayer"></g>
+              <path id="clWirePreview" class="cl-wire-preview" d=""/>
+              <g id="clCompLayer"></g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Live Property Inspector -->
+        <aside class="cl-inspector" aria-label="Component inspector">
+          <div class="cl-panel-title">Component Inspector</div>
+          <div id="clInspectorBody"></div>
+        </aside>
+      </div>
+
+      <!-- Live Step-by-Step Worked-Out Formula & Output Verification -->
+      <div class="cl-workout-card" id="clWorkoutCard" style="display:none">
+        <div class="card-header" style="margin-bottom:4px">
+          <h2 id="clWorkoutTitle">Live output verification &amp; calculation</h2>
+          <span class="tag ok" id="clWorkoutBadge">✓ OUTPUT MATCHED</span>
+        </div>
+        <div class="small" id="clWorkoutSubtitle">Values update instantaneously whenever you edit a resistor, voltage, switch, or sensor.</div>
+        <div class="cl-workout-grid" id="clWorkoutGrid"></div>
+      </div>
+
+      <!-- Live Oscilloscope, RLC Analyzer & Component Telemetry Table -->
+      <div class="cl-dock">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-header">
+            <h2>Live circuit oscilloscope</h2>
+            <div class="actions" style="margin:0;align-items:center">
+              <select id="clProbeSelect" aria-label="Oscilloscope probe target" style="width:auto;padding:4px 8px;font-size:11.5px"></select>
+              <span class="tag ok">CH1 V · CH2 I</span>
+            </div>
+          </div>
+          <canvas id="clScopeCanvas" class="cl-scope-canvas" aria-label="Live voltage and current trace of selected probe"></canvas>
+          <div id="clRlcBox" class="sub-card" style="display:none"></div>
+          <div id="clWarnBox" class="cl-warn-box" style="display:none"></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-header">
+            <h2>Live multimeter readouts</h2>
+            <span class="tag">V · I · P</span>
+          </div>
+          <div class="table-wrap" style="margin-top:0;max-height:245px;overflow-y:auto">
+            <table>
+              <thead><tr><th>Part</th><th>Voltage</th><th>Current</th><th>Power</th></tr></thead>
+              <tbody id="clReadingsBody"><tr><td colspan="4" class="muted">No circuit simulated yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== 2. EXPERIMENTS CATALOG (22) ===================== -->
+    <div class="suite-section" id="suite-experiments">
+      <div class="card">
+        <div class="card-header">
+          <h2>EEE Virtual Experiments Catalog (Ohm's Law → High Voltage)</h2>
+          <span class="tag ok">22 Ready-to-Simulate Labs</span>
+        </div>
+        <p class="small" style="margin-top:0">Click <strong>Load &amp; Simulate</strong> on any experiment to open its pre-wired circuit straight inside the live Circuit Lab Studio — then tweak values, toggle switches, or rewire freely!</p>
+        <div class="filter-bar">
+          <div class="filter-pills" id="expFilterPills"></div>
+          <input id="expSearch" type="search" placeholder="Search experiments…" style="max-width:240px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px">
+        </div>
+      </div>
+      <div class="exp-grid" id="expGrid"></div>
+    </div>
+
+    <!-- ===================== 3. COMPONENTS LIBRARY (48) ===================== -->
+    <div class="suite-section" id="suite-components">
+      <div class="card">
+        <div class="card-header">
+          <h2>Complete EEE Components Encyclopedia</h2>
+          <span class="tag" id="libCountBadge">48 components</span>
+        </div>
+        <p class="small" style="margin-top:0">Every essential Electrical &amp; Electronics component — sources, passives, diodes, LEDs, transistors, ICs, switches, loads, digital logic gates, and measurement meters — with IEEE/IEC symbols, formulas, pinouts, ratings, and safety guidance.</p>
+        <div class="filter-bar">
+          <div class="filter-pills" id="libFilterPills"></div>
+          <input id="libSearch" type="search" placeholder="Search resistor, LED, Zener…" style="max-width:240px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px">
+        </div>
+      </div>
+      <div class="comp-grid" id="libGrid"></div>
+    </div>
+
+    <!-- ===================== 4. TRANSFORMER OIL BDV LAB (PRO v3.0) ===================== -->
+    <div class="suite-section" id="suite-bdv">
+    <!-- Tab Navigation -->
+    <nav class="nav" role="tablist" aria-label="Virtual lab sections">
+      <button class="active" role="tab" aria-selected="true" aria-controls="experiment" id="tab-experiment" data-page="experiment" type="button">
+        Virtual Experiment
+      </button>
+      <button role="tab" aria-selected="false" aria-controls="theory" id="tab-theory" data-page="theory" type="button">
+        Theory &amp; Apparatus
+      </button>
+      <button role="tab" aria-selected="false" aria-controls="results" id="tab-results" data-page="results" type="button">
+        Results &amp; Analytics <span class="nav-badge tabular" id="navShotBadge">0</span>
+      </button>
+      <button role="tab" aria-selected="false" aria-controls="assessment" id="tab-assessment" data-page="assessment" type="button">
+        Assessment
+      </button>
+    </nav>
+
+    <!-- ===================== EXPERIMENT TAB ===================== -->
+    <section class="page active" id="experiment" role="tabpanel" aria-labelledby="tab-experiment">
+      <!-- Live High-Tech Telemetry HUD -->
+      <div class="telemetry-hud" aria-label="Live high-voltage telemetry">
+        <div class="hud-cell">
+          <span class="hud-label">System State</span>
+          <span class="hud-val"><span class="hud-dot" id="hudDot"></span><span id="hudState">STANDBY</span></span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">Output RMS</span>
+          <span class="hud-val" id="hudVrms">0.0 kV</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">Peak Crest (√2V)</span>
+          <span class="hud-val" id="hudVpk">0.0 kV</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">E<sub>avg</sub> / E<sub>peak</sub></span>
+          <span class="hud-val" id="hudField">0.0 / 0.0</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">Oil Temp</span>
+          <span class="hud-val" id="hudTemp">25 °C</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">AC Frequency</span>
+          <span class="hud-val" id="hudFreq">50 Hz</span>
+        </div>
+      </div>
+
+      <!-- Guided 5-step Interlock Progress Strip -->
+      <div class="stepper" aria-label="Test procedure checklist">
+        <div class="step-item current" id="stepFill"><span class="step-num">1</span><span>Fill oil cell</span></div>
+        <div class="step-item" id="stepLid"><span class="step-num">2</span><span>Close safety lid</span></div>
+        <div class="step-item" id="stepLT"><span class="step-num">3</span><span>Switch LT ON</span></div>
+        <div class="step-item" id="stepHT"><span class="step-num">4</span><span>Switch HT ON</span></div>
+        <div class="step-item" id="stepRun"><span class="step-num">5</span><span>Raise / Sequence</span></div>
+      </div>
+
+      <div class="grid-lab">
+        <!-- Left column: Config, Oscilloscope, Ramp Plot, Readings -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>1. Test configuration &amp; sequencer</h2>
+              <span class="tag" id="presetBadge">Free parameters</span>
+            </div>
+
+            <div class="control-row">
+              <div>
+                <label class="label-first" for="standardPreset">Standard reference preset</label>
+                <select id="standardPreset">
+                  <option value="custom" selected>Custom exploration</option>
+                  <option value="iec60156">IEC 60156 / IS 6792 (ref.)</option>
+                  <option value="astmd877">ASTM D877 (ref.)</option>
+                  <option value="astmd1816">ASTM D1816 (ref.)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label-first" for="electrodeType">Electrode profile</label>
+                <select id="electrodeType">
+                  <option value="mushroom" selected>Mushroom (VDE)</option>
+                  <option value="spherical">Spherical</option>
+                  <option value="disk">Flat disk</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="control-row-3">
+              <div>
+                <label for="gap">Electrode gap <span class="value-pill" id="gapVal">2.50 mm</span></label>
+                <input id="gap" type="range" min="1" max="4" step="0.25" value="2.5">
+              </div>
+              <div>
+                <label for="ramp">Ramp rate <span class="value-pill" id="rampVal">5.0 kV/s</span></label>
+                <input id="ramp" type="range" min="0.5" max="5" step="0.5" value="5">
+              </div>
+              <div>
+                <label for="repeats">Planned shots</label>
+                <select id="repeats">
+                  <option value="3">3 shots</option>
+                  <option value="5" selected>5 shots</option>
+                  <option value="6">6 shots</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="small" id="presetNote" style="margin:6px 0 0">Free classroom configuration with faster ramp rate for smooth live demonstrations.</p>
+
+            <details class="expander">
+              <summary>Advanced oil &amp; environmental factors (moisture, particles, aging, temp, finish)</summary>
+              <div class="control-row" style="margin-top:8px">
+                <div>
+                  <label class="label-first" for="moistureLevel">Moisture condition</label>
+                  <select id="moistureLevel">
+                    <option value="dry" selected>Dry (low)</option>
+                    <option value="moderate">Moderate</option>
+                    <option value="elevated">Elevated (wet)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label-first" for="particleLevel">Suspended particles</label>
+                  <select id="particleLevel">
+                    <option value="clean" selected>Clean (filtered)</option>
+                    <option value="trace">Trace particles</option>
+                    <option value="elevated">Elevated fibres / dust</option>
+                  </select>
+                </div>
+              </div>
+              <div class="control-row" style="margin-top:6px">
+                <div>
+                  <label class="label-first" for="agingLevel">Oil aging / oxidation</label>
+                  <select id="agingLevel">
+                    <option value="fresh" selected>Fresh / new</option>
+                    <option value="service">Service-aged</option>
+                    <option value="degraded">Severely oxidized</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label-first" for="electrodeFinish">Electrode surface finish</label>
+                  <select id="electrodeFinish">
+                    <option value="polished" selected>Polished</option>
+                    <option value="pitted">Lightly pitted</option>
+                    <option value="fouled">Carbon-fouled</option>
+                  </select>
+                </div>
+              </div>
+              <div class="control-row" style="margin-top:6px">
+                <div>
+                  <label class="label-first" for="oilTemp">Oil temperature <span class="value-pill" id="tempVal">25 °C</span></label>
+                  <input id="oilTemp" type="range" min="15" max="80" step="1" value="25">
+                </div>
+                <div>
+                  <label class="label-first" for="restDelay">Auto-sequence rest interval</label>
+                  <select id="restDelay">
+                    <option value="0">0 s (instant)</option>
+                    <option value="2" selected>2 s (demo stir)</option>
+                    <option value="4">4 s (settling)</option>
+                    <option value="8">8 s (extended)</option>
+                  </select>
+                </div>
+              </div>
+              <label class="toggle-line">
+                <input type="checkbox" id="randomScatter">
+                <span>Enable natural Gaussian shot-to-shot scatter (uncheck for repeatable demo values)</span>
+              </label>
+              <p class="small" style="margin:6px 0 0">Qualitative teaching modifiers only — not empirical IEC/ASTM correlations or diagnostic pass/fail criteria.</p>
+            </details>
+
+            <div class="sub-card">
+              <div class="control-row" style="align-items:end">
+                <div>
+                  <label class="label-first" for="voltageMode">Voltage raising mode</label>
+                  <select id="voltageMode">
+                    <option value="auto" selected>Automatic raising</option>
+                    <option value="manual">Manual raising (hold / drag knob)</option>
+                  </select>
+                </div>
+                <div class="actions" style="margin:0">
+                  <button class="btn" type="button" id="startBtn">Run next shot</button>
+                  <button class="btn amber" type="button" id="autoSeqBtn" title="Run all remaining shots automatically with stirrer rest (A)">Auto sequence</button>
+                </div>
+              </div>
+              <div class="actions" style="margin-top:9px">
+                <button class="btn btn-sm" type="button" id="autoRaiseBtn">Start auto raise</button>
+                <button class="btn secondary btn-sm" type="button" id="manualRaiseBtn">Hold to raise manually</button>
+                <button class="btn danger btn-sm" type="button" id="stopRaiseBtn">Stop &amp; discharge</button>
+                <button class="btn secondary btn-sm" type="button" id="resetBtn">Reset lab</button>
+              </div>
+              <div class="seq-bar" id="seqBar" aria-live="polite">
+                <div class="seq-bar-top">
+                  <span id="seqLabel">Auto-sequence active…</span>
+                  <span id="seqTimer" class="tabular">2.0 s</span>
+                </div>
+                <div class="seq-track"><div class="seq-fill" id="seqFill"></div></div>
+              </div>
+            </div>
+
+            <div class="status" id="status" role="status" aria-live="polite">
+              Ready. Fill the oil cell, close the safety lid, switch LT ON &amp; HT ON, then start a shot or Auto Sequence.
+            </div>
+          </div>
+
+          <!-- Real-Time AC HV Oscilloscope -->
+          <div class="card">
+            <div class="card-header">
+              <h2>2. Live AC HV oscilloscope</h2>
+              <div class="actions" style="margin:0">
+                <button class="btn secondary btn-sm active-chip" id="freq50Btn" type="button">50 Hz</button>
+                <button class="btn secondary btn-sm" id="freq60Btn" type="button">60 Hz</button>
+                <button class="btn secondary btn-sm" id="scopePauseBtn" type="button">Pause</button>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="scopeCanvas" class="scope-canvas" aria-label="Real-time sinusoidal high-voltage AC oscilloscope waveform"></canvas>
+            </div>
+            <div class="small" style="margin-top:6px">Real-time phosphor trace displays AC crest voltage (<code>√2 × V<sub>rms</sub></code>), emerging partial-discharge noise near breakdown, and arc-collapse transient at flashover.</div>
+          </div>
+
+          <!-- Live Voltage-Time Ramp Plot -->
+          <div class="card">
+            <div class="card-header">
+              <h2>3. Live voltage-time ramp plot</h2>
+              <span class="tag ok tabular" id="liveFieldTag">E<sub>avg</sub>: 0.0 kV/mm</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="plot" aria-label="Live voltage ramp versus time graph"></canvas>
+            </div>
+            <div class="small" style="margin-top:6px">60 FPS live curve with dashed previous-shot comparison. Hover anywhere to inspect exact <code>(t, kV)</code> coordinates.</div>
+          </div>
+
+          <!-- Readings table -->
+          <div class="card">
+            <div class="card-header">
+              <h2>4. Current series readings</h2>
+              <button class="btn secondary btn-sm" type="button" id="saveSeriesBtn">Save to history</button>
+            </div>
+            <div class="metrics">
+              <div class="metric"><b id="shotCount">0 / 5</b><span>Completed shots</span></div>
+              <div class="metric"><b id="lastReading">—</b><span>Last BDV (kV)</span></div>
+              <div class="metric"><b id="avgReading">—</b><span>Current mean (kV)</span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Shot</th><th>Oil</th><th>BDV (kV)</th><th>Gap</th><th>Ramp</th><th>E<sub>avg</sub></th></tr>
+                </thead>
+                <tbody id="readingRows"><tr><td colspan="6" class="muted">No tests completed yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Test Set Panel, Oil Cell, Safety -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Virtual BDV test set</h2>
+              <span class="tag ok" id="hvStateTag">DE-ENERGIZED</span>
+            </div>
+
+            <div class="instrument-board" aria-label="Interactive BDV test set control panel">
+              <div class="board-topline">
+                <span>BDV TEST SET · 100 kV AC</span>
+                <span class="board-model">DIGITAL / ANALOG CONSOLE</span>
+              </div>
+              <div class="board-layout">
+                <!-- Mathematically exact analog + digital kV meter -->
+                <div class="meter-wrap">
+                  <svg id="meterSvg" viewBox="0 0 260 192" role="img" aria-label="Live high-voltage kilovoltmeter">
+                    <rect x="4" y="4" width="252" height="184" rx="9" fill="#0f172a" stroke="#64748b" stroke-width="2.5"/>
+                    <rect x="14" y="14" width="232" height="164" rx="5" fill="#f7f5ec" stroke="#9ca3af" stroke-width="1.5"/>
+                    <path d="M42 140 A88 88 0 0 1 218 140" fill="none" stroke="#1f2937" stroke-width="2"/>
+                    <path id="meterDangerArc" fill="none" stroke="#dc2626" stroke-width="4" opacity="0.82"/>
+                    <g id="meterTicks"></g>
+                    <text x="130" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="#111827" letter-spacing="0.5">kV AC RMS</text>
+                    <g id="meterNeedle" transform="rotate(-90 130 140)">
+                      <path d="M130 140 L130 57" stroke="#b91c1c" stroke-width="3.2" stroke-linecap="round"/>
+                      <path d="M130 140 L130 151" stroke="#b91c1c" stroke-width="3.2" stroke-linecap="round"/>
+                    </g>
+                    <circle cx="130" cy="140" r="7" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+                    <rect x="76" y="152" width="108" height="22" rx="4" fill="#0b1523"/>
+                    <text id="meterDigital" x="130" y="167" text-anchor="middle" font-size="12.5" font-weight="700" fill="#38bdf8" font-family="ui-monospace,Consolas,monospace">0.0 kV</text>
+                  </svg>
+                  <div class="meter-caption">DAMPED HIGH-VOLTAGE METER</div>
+                </div>
+
+                <!-- Interlock controls -->
+                <div class="board-controls">
+                  <div class="lamp-row">
+                    <span class="pilot-lamp lid" id="lidLamp"></span>
+                    <span>ENCLOSURE LID</span>
+                    <span class="lamp-state" id="lidState">OPEN</span>
+                  </div>
+                  <div class="board-button-row">
+                    <button class="panel-button blue" id="lidToggleBtn" type="button">CLOSE LID</button>
+                  </div>
+                  <div class="lamp-row">
+                    <span class="pilot-lamp" id="ltLamp"></span>
+                    <span>LT SUPPLY</span>
+                    <span class="lamp-state" id="ltState">OFF</span>
+                  </div>
+                  <div class="board-button-row">
+                    <button class="panel-button green" id="ltOnBtn" type="button">LT ON</button>
+                    <button class="panel-button red" id="ltOffBtn" type="button">LT OFF</button>
+                  </div>
+                  <div class="lamp-row">
+                    <span class="pilot-lamp ht" id="htLamp"></span>
+                    <span>HT OUTPUT</span>
+                    <span class="lamp-state" id="htState">OFF</span>
+                  </div>
+                  <div class="board-button-row">
+                    <button class="panel-button green" id="htOnBtn" type="button">HT ON</button>
+                    <button class="panel-button red" id="htOffBtn" type="button">HT OFF</button>
+                  </div>
+                  <div class="board-note" id="interlockNote" aria-live="polite">
+                    Fill the oil cell and close the safety lid to unlock LT / HT.
+                  </div>
+                </div>
+
+                <!-- Rotary Knob -->
+                <div class="knob-section">
+                  <div class="knob-label">VOLTAGE CONTROL</div>
+                  <button
+                    id="boardKnob"
+                    class="large-knob"
+                    type="button"
+                    role="slider"
+                    aria-label="Voltage control knob (hold, drag clockwise, or use arrow keys)"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    aria-valuetext="0.0 kilovolts"
+                  >
+                    <span class="knob-pointer"></span>
+                    <span class="knob-center"></span>
+                  </button>
+                  <div class="knob-scale"><span>0 kV</span><span>100 kV</span></div>
+                  <div class="knob-reading">
+                    <b id="boardKnobKV">0.0 kV</b> · <span id="boardKnobPercent">0%</span>
+                    <span class="tiny">Hold / drag clockwise</span>
+                  </div>
+                </div>
+              </div>
+              <div class="board-bottom">
+                <span>LT: LOW TENSION</span>
+                <span>HT: HIGH TENSION</span>
+                <span>INTERLOCKED SIMULATION</span>
+              </div>
+            </div>
+
+            <!-- Interactive Oil Test Cell with E-field lines, Stirrer, Pour stream, Bubbles, Shockwave -->
+            <div class="kit">
+              <div class="cell-frame">
+                <div class="cell-toolbar">
+                  <strong style="font-size:12px;color:var(--ink-soft)">Interactive test cell · side view</strong>
+                  <div class="actions" style="margin:0">
+                    <button class="btn secondary btn-sm active-chip" id="fieldLinesBtn" type="button" aria-pressed="true" title="Toggle electrostatic field lines (E)">E-Field</button>
+                    <button class="btn secondary btn-sm" id="stirrerBtn" type="button" aria-pressed="false" title="Toggle magnetic oil stirrer">Stirrer</button>
+                  </div>
+                </div>
+                <svg id="cellSvg" viewBox="0 0 560 318" role="img" aria-label="Interactive transformer oil test cell with symmetric brass electrodes, electric field lines, magnetic stirrer, and animated arc flashover">
+                  <defs>
+                    <linearGradient id="glassGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop stop-color="#e0f2fe" stop-opacity="0.50"/>
+                      <stop offset="1" stop-color="#bae6fd" stop-opacity="0.34"/>
+                    </linearGradient>
+                    <linearGradient id="oilFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop id="oilStopTop" stop-color="#fffef0" stop-opacity="0.80"/>
+                      <stop id="oilStopBot" stop-color="#efe0a3" stop-opacity="0.88"/>
+                    </linearGradient>
+                    <linearGradient id="brassGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#fef08a"/>
+                      <stop offset="35%" stop-color="#d9a13b"/>
+                      <stop offset="72%" stop-color="#9e6712"/>
+                      <stop offset="100%" stop-color="#e8bc62"/>
+                    </linearGradient>
+                    <radialGradient id="stressGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.92"/>
+                      <stop offset="50%" stop-color="#0ea5e9" stop-opacity="0.32"/>
+                      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+                    </radialGradient>
+                    <filter id="sparkGlow" x="-45%" y="-45%" width="190%" height="190%">
+                      <feGaussianBlur stdDeviation="4.8" result="blur"/>
+                      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                    <clipPath id="vesselClip">
+                      <rect x="53" y="60" width="454" height="187" rx="6"/>
+                    </clipPath>
+                  </defs>
+
+                  <!-- Vessel shadow & magnetic stirrer base plate -->
+                  <rect x="38" y="256" width="484" height="12" rx="6" fill="#0f172a" opacity="0.18"/>
+                  <rect x="175" y="253" width="210" height="8" rx="4" fill="#334155"/>
+
+                  <!-- Animated oil pouring stream (visible briefly during fill) -->
+                  <rect id="pourStream" x="273" y="0" width="14" height="248" rx="7" fill="#f3df91" opacity="0" pointer-events="none"/>
+
+                  <!-- Glass Vessel -->
+                  <rect x="46" y="52" width="468" height="202" rx="18" fill="url(#glassGrad)" stroke="#64748b" stroke-width="4.5"/>
+
+                  <!-- Clipped interior layers -->
+                  <g clip-path="url(#vesselClip)">
+                    <!-- Oil liquid + aging tint + moisture haze -->
+                    <rect id="oilLiquid" x="53" y="247" width="454" height="0" rx="6" fill="url(#oilFill)"/>
+                    <rect id="agingTint" x="53" y="84" width="454" height="163" fill="#92400e" opacity="0" pointer-events="none"/>
+                    <rect id="moistureHaze" x="53" y="84" width="454" height="163" fill="#f8fafc" opacity="0" pointer-events="none"/>
+                    <path id="oilSurface" d="M53 247 H507" stroke="#d7c272" stroke-width="2.4" fill="none" opacity="0"/>
+
+                    <!-- Live physics particles & post-breakdown bubbles -->
+                    <g id="particleGroup"></g>
+                    <g id="bubbleGroup"></g>
+
+                    <!-- Magnetic stirrer pill bar inside vessel bottom -->
+                    <rect id="stirrerBar" x="250" y="236" width="60" height="7" rx="3.5" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+                  </g>
+
+                  <!-- Glass sheen -->
+                  <path d="M64 68 H496" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.42"/>
+
+                  <!-- Electrostatic field lines overlay -->
+                  <g id="fieldLinesLayer" opacity="0.85" pointer-events="none"></g>
+
+                  <!-- Pre-breakdown E-field stress glow -->
+                  <ellipse id="fieldGlow" cx="280" cy="152" rx="48" ry="30" fill="url(#stressGlow)" opacity="0" pointer-events="none"/>
+
+                  <!-- Expanding shockwave ring on breakdown -->
+                  <circle id="shockRing" cx="280" cy="152" r="24" fill="none" stroke="#fef08a" stroke-width="3" opacity="0" pointer-events="none"/>
+
+                  <!-- Centerline -->
+                  <path d="M280 96 V208" stroke="#475569" stroke-dasharray="4 4" stroke-width="1.1" opacity="0.45"/>
+
+                  <!-- Symmetric PTFE wall bushings -->
+                  <rect x="48" y="114" width="16" height="76" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8"/>
+                  <rect x="496" y="114" width="16" height="76" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8"/>
+
+                  <!-- Dynamically interpolated symmetric electrodes -->
+                  <g id="electrodeLayer"></g>
+
+                  <!-- Dynamic tip-to-tip flashover arc -->
+                  <g id="sparkGroup" opacity="0" filter="url(#sparkGlow)"></g>
+
+                  <!-- Hinged safety lid -->
+                  <g id="enclosureLid" class="open">
+                    <rect x="36" y="40" width="488" height="14" rx="5" fill="#38bdf8" fill-opacity="0.32" stroke="#0284c7" stroke-width="2"/>
+                    <rect x="242" y="34" width="76" height="8" rx="4" fill="#334155"/>
+                    <text id="lidSvgText" x="280" y="50" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0c4a6e" letter-spacing="0.8">PROTECTIVE LID · OPEN</text>
+                  </g>
+
+                  <!-- Labels -->
+                  <text x="280" y="23" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" opacity="0.85" letter-spacing="0.8">OIL TEST VESSEL · <tspan id="cellProfileLabel">MUSHROOM (VDE)</tspan></text>
+                  <text id="svgGapLine" x="280" y="290" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.86">
+                    Gap: <tspan id="svgGapText" font-weight="800">2.50 mm</tspan> · <tspan id="svgVoltageText" font-weight="700">0.0 kV</tspan> · <tspan id="svgTempText">25 °C</tspan>
+                  </text>
+                  <text id="svgOilText" x="280" y="226" text-anchor="middle" font-size="10.5" font-weight="800" fill="#64748b" letter-spacing="0.4">EMPTY CELL</text>
+                  <text x="280" y="307" text-anchor="middle" font-size="9.2" fill="#64748b">Smooth physics visualization (not to mechanical scale)</text>
+                </svg>
+              </div>
+
+              <div class="control-row">
+                <div>
+                  <label class="label-first" for="oilType">Oil sample</label>
+                  <select id="oilType">
+                    <option value="mineral">Mineral insulating oil</option>
+                    <option value="ester">Synthetic ester oil</option>
+                    <option value="coconut">Coconut oil (exploratory)</option>
+                    <option value="neem">Neem oil (exploratory)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label-first">Cell preparation</label>
+                  <div class="actions" style="margin:0">
+                    <button class="btn green btn-sm" id="fillOilBtn" type="button" style="flex:1">Fill oil</button>
+                    <button class="btn secondary btn-sm" id="drainOilBtn" type="button" style="flex:1">Drain</button>
+                  </div>
+                </div>
+              </div>
+              <div id="oilInfo" class="status warn" aria-live="polite">
+                Cell is empty. Select an oil sample and click <strong>Fill oil</strong> before testing.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>High-voltage safety notice</h2>
+            <div class="callout safety">
+              <strong>Lethal voltage hazard.</strong> Real BDV testers operate at 60–100 kV AC. This web app is purely educational — never use it to operate live hardware.
+            </div>
+            <ul style="padding-left:18px;margin:10px 0 0;font-size:12.8px;color:var(--ink-soft)">
+              <li>Real BDV testing requires trained, authorized personnel and a valid SOP.</li>
+              <li>Never defeat protective enclosure interlocks or reach inside an energized cell.</li>
+              <li>Verify full isolation and safe discharge before handling electrodes or oil samples.</li>
+              <li>Simulated outputs are illustrative teaching values, not acceptance limits.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== THEORY TAB ===================== -->
+    <section class="page" id="theory" role="tabpanel" aria-labelledby="tab-theory">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Principle of dielectric breakdown</h2>
+          <p>Transformer oil provides both <strong>electrical insulation</strong> and <strong>thermal cooling</strong>. A BDV test raises an AC voltage smoothly between submerged electrodes until an ionized plasma channel bridges the gap (flashover).</p>
+          <p>Because liquids fail at microscopic weak links — free moisture, suspended fibres, air bubbles, oxidation products, or rough electrode pits — breakdown is statistical and must be assessed across repeated shots.</p>
+          <h3>Engineering formulas</h3>
+          <div class="formula-grid">
+            <div class="formula-box">
+              <div class="small">Arithmetic Mean</div>
+              <div class="eq">V̄ = (Σ Vᵢ) / n</div>
+              <div class="small">Average across valid shots.</div>
+            </div>
+            <div class="formula-box">
+              <div class="small">AC Peak Crest Voltage</div>
+              <div class="eq">V_pk = √2 × V_rms</div>
+              <div class="small">Peak stress experienced 2× per cycle.</div>
+            </div>
+            <div class="formula-box">
+              <div class="small">Sample Std. Deviation</div>
+              <div class="eq">s = √[ Σ(Vᵢ − V̄)² / (n − 1) ]</div>
+              <div class="small">Shot-to-shot dispersion measure.</div>
+            </div>
+            <div class="formula-box">
+              <div class="small">2-Param Weibull CDF</div>
+              <div class="eq">F(V) = 1 − exp(−(V / η)^β)</div>
+              <div class="small">η = B63.2 scale; β = consistency shape.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Reference test vessel &amp; geometry</h2>
+          <img src="./assets/reference-cell.webp" alt="Reference photograph and dimensional floor-plan drawing of a transformer oil BDV test cell with opposing brass mushroom electrodes" class="ref-img" loading="lazy">
+          <p class="small" style="margin-top:8px">Reference photograph of a clear rectangular vessel with opposing brass VDE mushroom electrodes and illustrative 105 × 80 × 88 mm floor-plan diagram.</p>
+          <h3>Automated sequence overview</h3>
+          <ol style="padding-left:20px;margin:6px 0 0;font-size:13px;color:var(--ink-soft)">
+            <li>Condition and pour the oil gently to eliminate trapped air bubbles.</li>
+            <li>Verify electrode profile, surface finish, and calibrated gap distance.</li>
+            <li>Close the interlocked enclosure and energize LT → HT.</li>
+            <li>Ramp voltage uniformly at the standard rate until breakdown occurs.</li>
+            <li>De-energize instantly, gently stir during the prescribed rest interval, and repeat.</li>
+            <li>Compute mean, median, SD, range, E-field stress, and optional Weibull fit.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Common BDV standards (educational comparison)</h2>
+        <div class="callout" style="margin-top:0;margin-bottom:10px">
+          Summaries below are educational references only. Verify exact electrode dimensions, tolerances, settling/stirring durations, and acceptance limits from the official governing standard.
+        </div>
+        <div class="table-wrap" style="margin-top:0">
+          <table>
+            <thead>
+              <tr><th>Standard</th><th>Typical Electrode</th><th>Typical Gap</th><th>Ramp Rate</th><th>Typical Shots</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>IEC 60156 / IS 6792</strong></td><td>Spherical or mushroom (VDE)</td><td>2.5 mm</td><td>2.0 kV/s</td><td>6 shots</td></tr>
+              <tr><td><strong>ASTM D877</strong></td><td>Flat cylindrical disks</td><td>2.54 mm (0.1 in.)</td><td>3.0 kV/s</td><td>5 shots</td></tr>
+              <tr><td><strong>ASTM D1816</strong></td><td>VDE mushroom-shaped</td><td>1.0 or 2.0 mm</td><td>0.5 kV/s</td><td>5 shots (stirred)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== RESULTS & ANALYTICS TAB ===================== -->
+    <section class="page" id="results" role="tabpanel" aria-labelledby="tab-results">
+      <div class="card">
+        <div class="print-meta" id="printMeta"></div>
+        <div class="card-header">
+          <h2>Results dashboard &amp; Weibull analytics</h2>
+          <div class="actions" style="margin:0">
+            <button class="btn green btn-sm" id="downloadBtn" type="button">Export CSV</button>
+            <button class="btn secondary btn-sm" id="downloadJsonBtn" type="button">Export JSON</button>
+            <button class="btn secondary btn-sm" id="copyReportBtn" type="button">Copy summary</button>
+            <button class="btn secondary btn-sm" id="printBtn" type="button">Print report</button>
+          </div>
+        </div>
+
+        <div class="metrics-6">
+          <div class="metric"><b id="resN">0</b><span>Valid shots</span></div>
+          <div class="metric"><b id="resAvg">—</b><span>Mean (kV)</span></div>
+          <div class="metric"><b id="resMedian">—</b><span>Median (kV)</span></div>
+          <div class="metric"><b id="resSD">—</b><span>Std. dev. (kV)</span></div>
+          <div class="metric"><b id="resRange">—</b><span>Range (kV)</span></div>
+          <div class="metric"><b id="resField">—</b><span>Mean E (kV/mm)</span></div>
+        </div>
+
+        <div class="metrics-4" style="margin-top:10px">
+          <div class="metric"><b id="wB10">—</b><span>Weibull B10 (kV)</span></div>
+          <div class="metric"><b id="wB50">—</b><span>Weibull B50 (kV)</span></div>
+          <div class="metric"><b id="wEta">—</b><span>Scale η / B63.2 (kV)</span></div>
+          <div class="metric"><b id="wBeta">—</b><span>Shape β (R²)</span></div>
+        </div>
+
+        <div id="mixedOilWarning" class="callout" style="display:none">
+          <strong>Mixed oil samples detected:</strong> Multiple oil types appear in the same series. Review the grouped summary table below or save each oil separately for cleaner comparison.
+        </div>
+
+        <div class="grid-2" style="margin-top:16px">
+          <div>
+            <h3 style="margin-top:0">Shot-by-shot breakdown distribution</h3>
+            <canvas id="distChart" class="chart-tall" aria-label="Shot-by-shot breakdown voltage bar chart"></canvas>
+          </div>
+          <div>
+            <h3 style="margin-top:0">Weibull cumulative probability curve</h3>
+            <canvas id="weibullChart" class="chart-tall" aria-label="2-parameter Weibull cumulative breakdown probability curve"></canvas>
+            <div class="small" style="margin-top:5px">Illustrative median-rank fit (requires ≥ 3 shots). Small samples have wide statistical uncertainty.</div>
+          </div>
+        </div>
+
+        <div class="control-row" style="margin-top:14px">
+          <div>
+            <label for="studentName">Student name (for report / print)</label>
+            <input id="studentName" type="text" placeholder="Optional — e.g., A. Sharma">
+          </div>
+          <div>
+            <label for="studentRoll">Roll no. / Batch</label>
+            <input id="studentRoll" type="text" placeholder="Optional — e.g., EEE-2026-04">
+          </div>
+        </div>
+
+        <h3>Detailed shot log</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Shot</th><th>Oil sample</th><th>BDV (kV)</th><th>Gap</th><th>Ramp</th><th>Electrode</th><th>E<sub>avg</sub></th><th>Conditions</th></tr>
+            </thead>
+            <tbody id="reportRows"><tr><td colspan="8" class="muted">Run the virtual experiment to populate results.</td></tr></tbody>
+          </table>
+        </div>
+
+        <div id="sampleSummaryBlock" style="display:none">
+          <h3>Summary by oil sample</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Oil sample</th><th>Shots</th><th>Mean</th><th>Min</th><th>Max</th><th>Range</th><th>SD</th></tr></thead>
+              <tbody id="sampleSummaryRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Multi-series oil comparison &amp; history</h2>
+          <div class="actions" style="margin:0">
+            <button class="btn secondary btn-sm" id="loadDemoBtn" type="button">Load 4-oil benchmark demo</button>
+            <button class="btn secondary btn-sm" id="clearHistoryBtn" type="button">Clear history</button>
+          </div>
+        </div>
+        <canvas id="compareChart" aria-label="Comparison bar chart of saved BDV series with standard deviation error bars"></canvas>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Saved time</th><th>Series</th><th>Shots</th><th>Gap (mm)</th><th>Mean (kV)</th><th>Range</th><th>SD</th></tr></thead>
+            <tbody id="historyRows"><tr><td colspan="7" class="muted">No saved series yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ASSESSMENT TAB ===================== -->
+    <section class="page" id="assessment" role="tabpanel" aria-labelledby="tab-assessment">
+      <div class="card">
+        <div class="card-header">
+          <h2>Student knowledge check (8 questions)</h2>
+          <span class="tag" id="quizScoreBadge">Not submitted</span>
+        </div>
+        <p class="muted" style="margin-top:0">Answer all questions and submit to view instant feedback and engineering explanations.</p>
+        <form id="quiz">
+          <div id="quizContainer"></div>
+          <div class="actions">
+            <button class="btn" type="submit">Submit assessment</button>
+            <button class="btn secondary" type="reset" id="quizReset">Clear &amp; retake</button>
+          </div>
+        </form>
+        <div id="quizFeedback" class="status" style="display:none" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <h2>Suggested practical rubric · 20 marks</h2>
+        <div class="table-wrap" style="margin-top:0">
+          <table>
+            <thead><tr><th>Criterion</th><th>Marks</th><th>Expected Evidence</th></tr></thead>
+            <tbody id="rubricRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div class="modal-backdrop" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+    <div class="modal-card">
+      <div class="card-header" style="margin-bottom:4px">
+        <h2 id="shortcutsTitle">Keyboard shortcuts</h2>
+        <button class="btn secondary btn-sm" id="closeShortcutsBtn" type="button">Close</button>
+      </div>
+      <div class="small">Speed up classroom demos and hands-free control from the Experiment tab.</div>
+      <div class="kbd-grid">
+        <div class="kbd-item"><span>Fill / drain oil</span><kbd>F</kbd></div>
+        <div class="kbd-item"><span>Open / close lid</span><kbd>L</kbd></div>
+        <div class="kbd-item"><span>Toggle LT supply</span><kbd>1</kbd></div>
+        <div class="kbd-item"><span>Toggle HT output</span><kbd>2</kbd></div>
+        <div class="kbd-item"><span>Run next shot</span><kbd>R</kbd></div>
+        <div class="kbd-item"><span>Auto full sequence</span><kbd>A</kbd></div>
+        <div class="kbd-item"><span>Stop &amp; discharge</span><kbd>S</kbd></div>
+        <div class="kbd-item"><span>Toggle E-field lines</span><kbd>E</kbd></div>
+        <div class="kbd-item"><span>Toggle Dark mode</span><kbd>D</kbd></div>
+        <div class="kbd-item"><span>Mute / unmute sound</span><kbd>M</kbd></div>
+        <div class="kbd-item"><span>This help dialog</span><kbd>?</kbd></div>
+        <div class="kbd-item"><span>Close dialog</span><kbd>Esc</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <footer>
+    EEE Virtual Lab Suite v4.0 · Circuit Lab Studio (MNA Solver), 48 Components, 22 Experiments &amp; Transformer Oil BDV Lab PRO v3.0 · Educational simulation only — always verify real lab parameters with applicable standards.
+  </footer>
+
+  <!-- Modular scripts (works on Netlify https:// and local file://) -->
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/physics.js"></script>
+  <script defer src="./js/audio.js"></script>
+  <script defer src="./js/charts.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script defer src="./js/components-db.js"></script>
+  <script defer src="./js/solver.js"></script>
+  <script defer src="./js/experiments-db.js"></script>
+  <script defer src="./js/circuit-lab.js"></script>
+</body>
+</html>
