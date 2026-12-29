@@ -36,7 +36,7 @@ npm run dev
 EEE/
 ├── index.html               # Responsive 4-section Suite SPA shell
 ├── package.json             # test, check & dev scripts (zero dependencies)
-├── netlify.toml             # Netlify publish config, security & cache headers
+├── vercel.json              # Vercel security & cache headers
 ├── .gitignore
 ├── README.md
 ├── assets/
@@ -78,7 +78,12 @@ git push -u origin main
 
 ---
 
-## Deploy on Netlify
+## Deploy on Vercel
 
-- **Via GitHub:** Go to [app.netlify.com](https://app.netlify.com) → **Add new site → Import an existing project** → choose your repo. Leave Build command empty and Publish directory as `.` (auto-configured by `netlify.toml`) → **Deploy site**.
-- **Instant Drop:** Drag the `EEE` folder onto [app.netlify.com/drop](https://app.netlify.com/drop).
+1. Open [vercel.com](https://vercel.com) and sign in with **GitHub**.
+2. Click **Add New… → Project** and import **`HariPrassathS/EEE`**.
+3. Keep the defaults:
+   - **Framework Preset:** `Other`
+   - **Build Command:** *(leave blank)*
+   - **Output Directory:** *(leave blank / `./`)*
+4. Click **Deploy** — Vercel auto-applies `vercel.json` and redeploys on every push to `main`.

@@ -28,9 +28,13 @@ for (const m of html.matchAll(/(?:href|src)="(\.\/[^"]+)"/g)) {
   }
 }
 
-// 4. Verify netlify.toml exists
-if (!fs.existsSync(path.join(root, "netlify.toml"))) {
-  errors.push("Missing netlify.toml deployment config");
+// 4. Verify vercel.json exists and is valid JSON
+const vercelPath = path.join(root, "vercel.json");
+if (!fs.existsSync(vercelPath)) {
+  errors.push("Missing vercel.json deployment config");
+} else {
+  try { JSON.parse(fs.readFileSync(vercelPath, "utf8")); }
+  catch (err) { errors.push(`Invalid vercel.json: ${err.message}`); }
 }
 
 // 5. Verify all JS files parse cleanly with Node syntax checker

@@ -13,7 +13,7 @@ desktop.ini
 *.log
 *.tmp
 
-# Netlify local artifacts
-.netlify/
+# Vercel local artifacts
+.vercel/
 .env
 .env.*
